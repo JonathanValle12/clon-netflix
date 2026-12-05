@@ -71,4 +71,11 @@ export const useProfileStore = create<ProfileState>()(
         }),
         { name: "netflix-profiles" }
     )
-)   
+)
+
+export const useActiveProfile = () => useProfileStore((state) => state.profiles.find((p) => p.id === state.activeProfileId) ?? null);
+
+export const useIsInMyList = (media: Media) => useProfileStore((state) => {
+    const profile = state.profiles.find((p) => p.id === state.activeProfileId);
+    return profile?.myList.some((m) => mediaKey(m) === mediaKey(media)) ?? false;
+})
