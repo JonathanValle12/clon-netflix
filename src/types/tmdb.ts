@@ -52,7 +52,7 @@ export interface TmdbMediaDetail extends TmdbMediaResult {
     tagline?: string;
     runtime?: number | null;
     episode_run_time?: number[];
-    season?: TmdbSeason[];
+    seasons?: TmdbSeason[];
     videos?: { results: TmdbVideo[] };
     credits?: { cast: TmdbCast[] };
     similar?: TmdbPaginated<TmdbMediaResult>;
