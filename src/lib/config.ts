@@ -20,6 +20,8 @@ export const ROUTES = {
     movies: "/movies",
     series: "/series",
     myList: "/my-list",
+    latest: "/latest",
+    languages: "/languages",
     search: "/search",
     title: (type: string, id: number) => `/title/${type}/${id}`
 } as const;
