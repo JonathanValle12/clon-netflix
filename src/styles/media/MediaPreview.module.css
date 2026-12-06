@@ -1,0 +1,140 @@
+.preview {
+  position: absolute;
+  z-index: 60;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #181818;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+}
+
+.warming {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shown {
+  animation: pop 0.15s ease-out;
+}
+
+.image {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: #222;
+}
+
+.image img {
+  object-fit: cover;
+}
+
+.image {
+  --trailer-crop: 48px;
+}
+
+.imageLink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.mute {
+  right: 12px;
+  bottom: 12px;
+}
+
+.image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(24, 24, 24, 0.9) 0%, transparent 50%);
+}
+
+.imageTitle {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.logo {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  bottom: 12px;
+  width: 50%;
+  height: 40%;
+}
+
+.logo img {
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 18px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions :global(.icon-btn) {
+  width: 40px;
+  height: 40px;
+}
+
+.more {
+  margin-left: auto;
+  font-size: 1.6rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  font-size: 0.95rem;
+  color: #bcbcbc;
+}
+
+.badge {
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.genres {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.genres li + li::before {
+  content: "•";
+  margin: 0 8px;
+  color: #646464;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.67);
+  }
+}
