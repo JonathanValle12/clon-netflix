@@ -9,6 +9,15 @@ export interface Media {
     backdropPath: string | null;
     year: string | null;
     rating: number;
+    genreIds?: number[];
+    logoPath?: string | null;
+}
+
+export interface MediaInfo {
+    duration: string | null;
+    seasons: string | null;
+    certification: string | null;
+    trailerKey: string | null;
 }
 
 export interface Genre {

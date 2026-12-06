@@ -16,6 +16,12 @@ export interface TmdbMediaResult {
     release_date?: string;
     first_air_date?: string;
     vote_average: number;
+    genre_ids?: number[];
+}
+
+export interface TmdbLogo {
+    file_path: string;
+    iso_639_1: string | null;
 }
 
 export interface TmdbGenre {
@@ -56,4 +62,8 @@ export interface TmdbMediaDetail extends TmdbMediaResult {
     videos?: { results: TmdbVideo[] };
     credits?: { cast: TmdbCast[] };
     similar?: TmdbPaginated<TmdbMediaResult>;
+    number_of_episodes?: number;
+    number_of_seasons?: number;
+    content_ratings?: { results: { iso_3166_1: string; rating: string }[] };
+    release_dates?: { results: { iso_3166_1: string; release_dates: { certification: string }[] }[] };
 }

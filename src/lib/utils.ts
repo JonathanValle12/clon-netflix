@@ -4,6 +4,12 @@ export function isMediaType(value: string): value is MediaType {
     return value === "movie" || value === "tv";
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function isValidEmail(email: string): boolean {
+  return EMAIL_REGEX.test(email);
+}
+
 export function getYear(date?: string | null): string | null {
     return date ? date.slice(0, 4) : null;
 }
@@ -24,8 +30,8 @@ export function mediaKey(media: Pick<Media, "type" | "id">): string {
 }
 
 export function toMediaSummary(media: Media): Media {
-    const { id, type, title, overview, posterPath, backdropPath, year, rating } = media;
-    return { id, type, title, overview, posterPath, backdropPath, year, rating};
+    const { id, type, title, overview, posterPath, backdropPath, year, rating, genreIds, logoPath } = media;
+    return { id, type, title, overview, posterPath, backdropPath, year, rating, genreIds, logoPath };
 }
 
 export function cn(...classes: Array<string | false | null | undefined>): string {
