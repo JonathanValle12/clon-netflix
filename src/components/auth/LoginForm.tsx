@@ -17,7 +17,7 @@ interface FieldErrors {
 function validate(email: string, password: string): FieldErrors {
     const errors: FieldErrors = {};
     if (!EMAIL_REGEX.test(email)) errors.email = "Introduce un email válido";
-    if (password.length < 4) errors.password = "La contraseña debe tener al menos 4 caracteres";
+    if (password.length < 4 || password.length > 60) errors.password = "La contraseña debe tener entre 4 y 60 caracteres";
     return errors;
 }
 
