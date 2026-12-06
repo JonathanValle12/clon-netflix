@@ -1,0 +1,71 @@
+.row {
+  margin-bottom: 32px;
+}
+
+.title {
+  font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+  font-weight: 700;
+  padding: 0 var(--page-x);
+  margin-bottom: 10px;
+}
+
+.slider {
+  position: relative;
+}
+
+.track {
+  display: flex;
+  gap: var(--card-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 0 12px var(--page-x);
+  scroll-padding-left: var(--page-x);
+  scrollbar-width: none;
+}
+
+.track::after {
+  content: "";
+  flex: 0 0 calc(var(--page-x) - var(--card-gap));
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  flex: 0 0 var(--card-width);
+  scroll-snap-align: start;
+}
+
+.arrow {
+  position: absolute;
+  top: 4px;
+  bottom: 12px;
+  z-index: 3;
+  width: var(--page-x);
+  min-width: 32px;
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  background: rgba(20, 20, 20, 0.6);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.slider:hover .arrow {
+  opacity: 1;
+}
+
+.left {
+  left: 0;
+}
+
+.right {
+  right: 0;
+}
+
+@media (hover: none) {
+  .arrow {
+    display: none;
+  }
+}
