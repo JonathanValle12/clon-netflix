@@ -1,0 +1,29 @@
+.video {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.visible {
+  opacity: 1;
+}
+
+.video iframe {
+  --height: calc(max(100cqh, 56.25cqw) + var(--trailer-crop, 70px) * 2);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--height) * 16 / 9);
+  height: var(--height);
+  border: 0;
+  transform: translate(-50%, -50%);
+}
+
+.mute {
+  position: absolute;
+  z-index: 2;
+}
