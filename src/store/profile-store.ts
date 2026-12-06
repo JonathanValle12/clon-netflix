@@ -2,9 +2,18 @@ import { DEFAULT_AVATAR_ID } from "@/lib/avatars";
 import { MAX_PROFILES } from "@/lib/config";
 import { mediaKey, toMediaSummary } from "@/lib/utils";
 import { Media } from "@/types/media";
-import { Profile, ProfileInput } from "@/types/user";
+import { Profile, ProfileInput, ProfileSettings } from "@/types/user";
 import { create } from "zustand";
 import { persist } from "zustand/middleware"
+
+const MAX_HISTORY = 20;
+
+export const DEFAULT_SETTINGS: ProfileSettings = {
+    pin: null,
+    autoplay: true,
+    cardSize: "medium",
+    reduceMotion: false
+};
 
 interface ProfileState {
     profiles: Profile[];
@@ -16,12 +25,19 @@ interface ProfileState {
     clearActiveProfile: () => void;
     ensureDefaultProfile: (name: string) => void;
     toggleMyList: (media: Media) => void;
+    addToHistory: (media: Media) => void;
+    clearHistory: (id: string) => void;
 }
 
 function updateActive(state: ProfileState, update: (profile: Profile) => Profile): Partial<ProfileState> {
     return {
         profiles: state.profiles.map((p) => (p.id === state.activeProfileId ? update(p) : p))
     };
+}
+
+function withoutMedia(list: Media[], media: Media): Media[] {
+    const key = mediaKey(media);
+    return list.filter((m) => mediaKey(m) !== key);
 }
 
 export const useProfileStore = create<ProfileState>()(
@@ -32,7 +48,7 @@ export const useProfileStore = create<ProfileState>()(
 
             addProfile: (input) => {
                 if (get().profiles.length >= MAX_PROFILES) return null;
-                const profile: Profile = { id: crypto.randomUUID(), ...input, myList: [] };
+                const profile: Profile = { id: crypto.randomUUID(), ...input, myList: [], history: [] };
                 set((state) => ({ profiles: [...state.profiles, profile] }));
                 return profile;
             },
@@ -53,7 +69,7 @@ export const useProfileStore = create<ProfileState>()(
 
             ensureDefaultProfile: (name) => {
                 if (get().profiles.length === 0) {
-                    get().addProfile({ name, avatarId: DEFAULT_AVATAR_ID });
+                    get().addProfile({ name, avatarId: DEFAULT_AVATAR_ID, ...DEFAULT_SETTINGS });
                 }
             },
 
@@ -67,9 +83,32 @@ export const useProfileStore = create<ProfileState>()(
                             myList: exists ? profile.myList.filter((m) => mediaKey(m) !== key) : [toMediaSummary(media), ...profile.myList]
                         };
                     })
-                )
+                ),
+
+            addToHistory: (media) =>
+                set((state) =>
+                    updateActive(state, (profile) => ({
+                        ...profile,
+                        history: [toMediaSummary(media), ...withoutMedia(profile.history, media)].slice(0, MAX_HISTORY)
+                    }))
+                ),
+
+            clearHistory: (id) =>
+                set((state) => ({
+                    profiles: state.profiles.map((p) => (p.id === id ? { ...p, history: [] } : p))
+                }))
         }),
-        { name: "netflix-profiles" }
+        { 
+            name: "netflix-profiles", 
+            version: 1,
+            migrate: (persisted) => {
+                const state = persisted as { profiles?: Partial<Profile>[] };
+                return {
+                    ...state,
+                    profiles: (state.profiles ?? []).map((p) => ({ ...DEFAULT_SETTINGS, history: [], ...p}))
+                } as ProfileState;
+            }
+        }
     )
 )
 

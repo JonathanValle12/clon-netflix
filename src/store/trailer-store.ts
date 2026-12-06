@@ -1,5 +1,6 @@
 import { Media } from "@/types/media";
 import { create } from "zustand";
+import { useProfileStore } from "./profile-store";
 
 type TrailerStatus = "idle" | "loading" | "ready" | "not-found" | "error";
 
@@ -17,6 +18,8 @@ export const useTrailerStore = create<TrailerState>()((set, get) => ({
     status: "idle",
 
     open: async (media, knownKey) => {
+        useProfileStore.getState().addToHistory(media);
+        
         if (knownKey) {
             set({ media, videoKey: knownKey, status: "ready" });
             return;

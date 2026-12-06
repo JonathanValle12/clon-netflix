@@ -5,11 +5,21 @@ export interface User {
     name: string;
 }
 
-export interface Profile {
+export type CardSize = "small" | "medium" | "large";
+
+export interface ProfileSettings {
+    pin: string | null;
+    autoplay: boolean;
+    cardSize: CardSize;
+    reduceMotion: boolean;
+}
+
+export interface Profile extends ProfileSettings {
     id: string;
     name: string;
     avatarId: string;
     myList: Media[];
+    history: Media[];
 }
 
-export type ProfileInput = Pick<Profile, "name" | "avatarId">;
+export type ProfileInput = Pick<Profile, "name" | "avatarId"> & ProfileSettings;
