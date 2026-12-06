@@ -46,6 +46,6 @@ export async function getTrailerKey(type: MediaType, id: number): Promise<string
 
 export async function searchMedia(query: string): Promise<Media[]> {
     if (!query.trim()) return [];
-    const data = await tmdbFetch<MediaPage>("/search/multi", { query, include_Adult: "false" });
+    const data = await tmdbFetch<MediaPage>("/search/multi", { query, include_adult: "false" });
     return toMediaList(data.results, "movie");
 }

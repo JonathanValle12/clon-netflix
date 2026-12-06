@@ -22,7 +22,7 @@ export function toMediaList(items: TmdbMediaResult[], fallbackType: MediaType): 
 }
 
 export function pickTrailer(videos: TmdbVideo[] = []): string | null {
-    const youtube = videos.filter((v) => v.site === "Youtube");
+    const youtube = videos.filter((v) => v.site === "YouTube");
     const score = (v: TmdbVideo) => (v.type === "Trailer" ? 4 : v.type === "Teaser" ? 2 : 0) + (v.official ? 1 : 0) + (v.iso_639_1 === "es" ? 2 : 0);
 
     const best = [...youtube].sort((a, b) => score(b) - score(a))[0];
@@ -55,7 +55,7 @@ export function toMediaDetail(item: TmdbMediaDetail, type: MediaType): MediaDeta
         genres: item.genres,
         tagline: item.tagline || null,
         runtime: item.runtime ?? item.episode_run_time?.[0] ?? null,
-        seasons: (item.season ?? []).filter((s) => s.season_number > 0).map(toSeason),
+        seasons: (item.seasons ?? []).filter((s) => s.season_number > 0).map(toSeason),
         trailerKey: pickTrailer(item.videos?.results),
         cast: (item.credits?.cast ?? []).slice(0, 10).map(toCastMember),
         similar: toMediaList(item.similar?.results ?? [], type)

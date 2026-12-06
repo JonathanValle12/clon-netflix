@@ -11,7 +11,7 @@ export class TmdbError extends Error {
 
 function buildUrl(endpoint: string, params: QueryParams): string {
     const url = new URL(`${TMDB.apiUrl}${endpoint}`);
-    url.searchParams.set("panguage", TMDB.language);
+    url.searchParams.set("language", TMDB.language);
 
     for (const [key, value] of Object.entries(params)) {
         if (value !== undefined) url.searchParams.set(key, String(value));

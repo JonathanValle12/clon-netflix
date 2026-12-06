@@ -7,7 +7,7 @@ export interface RowConfig {
     load: () => Promise<Media[]>;
 }
 
-const MOVIE_GENRES = { action: 28, comedy: 35, horror: 27, scifi: 878, animation: 16, documentary: 90};
+const MOVIE_GENRES = { action: 28, comedy: 35, horror: 27, scifi: 878, animation: 16, documentary: 99};
 const TV_GENRES = { action: 10759, comedy: 35, crime: 80, drama: 18, scifi: 10765, animation: 16 };
 
 export const HOME_ROWS: RowConfig[] = [
