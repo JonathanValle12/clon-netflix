@@ -21,6 +21,11 @@ export function formatRuntime(minutes: number | null): string | null {
     return h > 0 ? `${h} h ${m} min` : `${m} min`;
 }
 
+export function plural(count: number | undefined, word: string): string | null {
+    if (!count) return null;
+    return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
 export function formatRating(rating: number): string {
     return `${Math.round(rating * 10)}% de coincidencia`;
 }

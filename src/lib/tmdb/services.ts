@@ -1,9 +1,9 @@
-import { Media, MediaDetail, MediaInfo, MediaType } from "@/types/media";
-import { TmdbLogo, TmdbMediaDetail, TmdbMediaResult, TmdbPaginated, TmdbVideo } from "@/types/tmdb";
+import { Episode, Media, MediaDetail, MediaInfo, MediaType, MediaWithInfo } from "@/types/media";
+import { TmdbLogo, TmdbMediaDetail, TmdbMediaResult, TmdbPaginated, TmdbSeasonDetail, TmdbVideo } from "@/types/tmdb";
 import { tmdbFetch } from "./client";
-import { pickCertification, pickLogo, pickTrailer, toMediaDetail, toMediaList } from "./mappers";
+import { pickCertification, pickLogo, pickTrailer, toEpisode, toMediaDetail, toMediaList } from "./mappers";
 import { TMDB } from "../config";
-import { formatRuntime } from "../utils";
+import { formatRuntime, plural } from "../utils";
 
 type MediaPage = TmdbPaginated<TmdbMediaResult>;
 
@@ -42,10 +42,41 @@ export async function getNowPlaying(): Promise<Media[]> {
 
 export async function getMediaDetail(type: MediaType, id: number): Promise<MediaDetail> {
     const data = await tmdbFetch<TmdbMediaDetail>(`/${type}/${id}`, {
-        append_to_response: "videos,credits,similar",
-        include_video_language: "es,en,null"
+        append_to_response: type === "movie"
+            ? "videos,credits,images,recommendations,similar,release_dates"
+            : "videos,aggregate_credits,images,recommendations,similar,content_ratings",
+        include_video_language: "es,en,null",
+        include_image_language: "es,en,null"
     });
     return toMediaDetail(data, type);
+}
+
+const GENERIC_EPISODE_NAME = /^(Episodio|Episode) \d+$/;
+
+export async function getSeasonEpisodes(id: number, season: number): Promise<Episode[]> {
+    const path = `/tv/${id}/season/${season}`;
+    const data = await tmdbFetch<TmdbSeasonDetail>(path);
+    const incomplete = data.episodes.some((episode) => !episode.overview || GENERIC_EPISODE_NAME.test(episode.name));
+    if (!incomplete) return data.episodes.map(toEpisode);
+
+    const english = await tmdbFetch<TmdbSeasonDetail>(path, { language: "en-US" }).catch(() => null);
+    const englishById = new Map(english?.episodes.map((episode) => [episode.id, episode]));
+    
+    return data.episodes.map((episode) => {
+        const fallback = englishById.get(episode.id);
+        const betterName = fallback && !GENERIC_EPISODE_NAME.test(fallback.name) ? fallback.name : null;
+
+        return toEpisode({
+            ...episode,
+            name: GENERIC_EPISODE_NAME.test(episode.name) && betterName ? betterName : episode.name,
+            overview: episode.overview || fallback?.overview || ""
+        });
+    });
+}
+
+export async function withInfo(items: Media[]): Promise<MediaWithInfo[]> {
+    const withLogo = await withLogos(items);
+    return Promise.all(withLogo.map(async (media) => ({ ...media, info: await getMediaInfo(media.type, media.id) })));
 }
 
 export async function getTrailerKey(type: MediaType, id: number): Promise<string | null> {
@@ -66,11 +97,6 @@ export async function getLogoPath(type: MediaType, id: number): Promise<string |
 
 export async function withLogos(items: Media[]): Promise<Media[]> {
     return Promise.all(items.map(async (media) => ({ ...media, logoPath: await getLogoPath(media.type, media.id) })));
-}
-
-function plural(count: number | undefined, word: string): string | null {
-    if (!count) return null;
-    return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
 export async function getMediaInfo(type: MediaType, id: number): Promise<MediaInfo> {

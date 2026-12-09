@@ -40,12 +40,27 @@ export interface Season {
     year: string | null;
 }
 
+export interface Episode {
+    id: number;
+    number: number;
+    title: string;
+    overview: string;
+    runtime: number | null;
+    stillPath: string | null
+}
+
+export interface MediaWithInfo extends Media {
+    info: MediaInfo;
+}
+
 export interface MediaDetail extends Media {
     genres: Genre[];
-    tagline: string | null;
-    runtime: number | null;
+    length: string | null;
+    certification: string | null;
     seasons: Season[];
     trailerKey: string | null;
     cast: CastMember[];
+    creators: string[];
+    writers: string[];
     similar: Media[];
 }

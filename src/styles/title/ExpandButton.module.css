@@ -1,0 +1,25 @@
+.divider {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 22px;
+  margin-bottom: 22px;
+  border-bottom: 2px solid #404040;
+}
+
+.button {
+  position: absolute;
+  bottom: 0;
+  transform: translateY(50%);
+  width: 40px;
+  height: 40px;
+  font-size: 1.6rem;
+}
+
+.button svg {
+  transition: transform 0.2s;
+}
+
+.expanded svg {
+  transform: rotate(180deg);
+}

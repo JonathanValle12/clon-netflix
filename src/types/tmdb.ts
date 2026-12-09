@@ -35,6 +35,7 @@ export interface TmdbVideo {
     type: string;
     official: boolean;
     iso_639_1: string;
+    iso_3166_1: string;
 }
 
 export interface TmdbCast {
@@ -42,6 +43,32 @@ export interface TmdbCast {
     name: string;
     character: string;
     profile_path: string | null;
+}
+
+export interface TmdbAggregateCast {
+    id: number;
+    name: string;
+    profile_path: string | null;
+    roles: { character: string }[];
+}
+
+export interface TmdbCrew {
+    id: number;
+    name: string;
+    job: string;
+}
+
+export interface TmdbEpisode {
+    id: number;
+    episode_number: number;
+    name: string;
+    overview: string;
+    runtime: number | null;
+    still_path: string | null;
+}
+
+export interface TmdbSeasonDetail {
+    episodes: TmdbEpisode[];
 }
 
 export interface TmdbSeason {
@@ -60,7 +87,11 @@ export interface TmdbMediaDetail extends TmdbMediaResult {
     episode_run_time?: number[];
     seasons?: TmdbSeason[];
     videos?: { results: TmdbVideo[] };
-    credits?: { cast: TmdbCast[] };
+    credits?: { cast: TmdbCast[]; crew: TmdbCrew[] };
+    aggregate_credits?: { cast: TmdbAggregateCast[] };
+    created_by?: { id: number, name: string}[];
+    images?: { logos: TmdbLogo[] };
+    recommendations?: TmdbPaginated<TmdbMediaResult>;
     similar?: TmdbPaginated<TmdbMediaResult>;
     number_of_episodes?: number;
     number_of_seasons?: number;
