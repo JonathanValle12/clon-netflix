@@ -17,6 +17,7 @@
   display: flex;
   gap: var(--card-gap);
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   padding: 4px 0 12px var(--page-x);
   scroll-padding-left: var(--page-x);
