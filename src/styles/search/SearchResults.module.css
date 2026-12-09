@@ -1,0 +1,30 @@
+.message {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  margin: 40px auto 0;
+  font-size: 1.05rem;
+}
+
+.empty ul {
+  padding-left: 24px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.stale {
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}

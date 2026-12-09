@@ -1,0 +1,4 @@
+.page {
+  min-height: 100vh;
+  padding: calc(var(--nav-height) + 40px) var(--page-x) 80px;
+}

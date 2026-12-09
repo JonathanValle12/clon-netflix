@@ -1,14 +1,70 @@
 "use client"
 
-import { useRef, useState } from "react"
-import styles from "@/styles/layout/Navbar.module.css";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react"
 import { IoCloseOutline, IoSearchOutline } from "react-icons/io5";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { ROUTES } from "@/lib/config";
+import styles from "@/styles/layout/Navbar.module.css";
+
+const SEARCH_DELAY = 300;
+
+function keepSearch(pathname: string) {
+    return pathname === ROUTES.search || pathname.startsWith("/title/");
+}
 
 export function SearchBox() {
-    const [open, setOpen] = useState(false);
-    const [query, setQuery] = useState("");
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const onSearchPage = pathname === ROUTES.search;
+
+    const [query, setQuery] = useState(() => (onSearchPage ? searchParams.get("q") ?? "" : ""));
+    const [open, setOpen] = useState(onSearchPage);
+    const [prevPath, setPrevPath] = useState(pathname);
     const inputRef = useRef<HTMLInputElement>(null);
+    const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+    const returnToRef = useRef<string>(ROUTES.browse);
+
+    useEffect(() => {
+        if (!open) inputRef.current?.blur();
+    }, [open]);
+
+    if (pathname !== prevPath) {
+        setPrevPath(pathname);
+        if (!keepSearch(pathname)) {
+            setQuery("");
+            setOpen(false);
+        }
+    }
+
+    const leaveSearch = () => {
+        if (onSearchPage) router.replace(returnToRef.current);
+    }
+
+    const search = (value: string) => {
+      clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        const term = value.trim();
+        if (!term) {
+            leaveSearch();
+            return;
+        }
+
+        const url = `${ROUTES.search}?q=${encodeURIComponent(term)}`;
+        if (onSearchPage) {
+            window.history.replaceState(null, "", url);
+        } else {
+            returnToRef.current = pathname;
+            router.push(url);
+        }
+      }, SEARCH_DELAY);  
+    };
+
+    const handleChange = (value: string) => {
+        setQuery(value);
+        search(value);
+    };
 
     const handleOpen = () => {
         setOpen(true);
@@ -16,15 +72,17 @@ export function SearchBox() {
     };
 
     const handleClear = () => {
-        setQuery("");
+        handleChange("");
         inputRef.current?.focus();
     };
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key !== "Escape") return;
+        clearTimeout(timerRef.current);
         setQuery("");
         setOpen(false);
         inputRef.current?.blur();
+        leaveSearch();
     };
 
     return (
@@ -35,7 +93,7 @@ export function SearchBox() {
             <input 
                 ref={inputRef}
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => handleChange(event.target.value)}
                 onKeyDown={handleKeyDown}
                 onBlur={() => !query && setOpen(false)}
                 placeholder="Títulos, personas, géneros"
@@ -47,6 +105,16 @@ export function SearchBox() {
                     <IoCloseOutline />
                 </button>
             )}
+        </div>
+    )
+}
+
+export function SearchBoxFallback() {
+    return (
+        <div className={styles.search}>
+            <span className={styles.iconButton}>
+                <IoSearchOutline />
+            </span>
         </div>
     )
 }

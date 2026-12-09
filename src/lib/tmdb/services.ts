@@ -3,7 +3,7 @@ import { TmdbLogo, TmdbMediaDetail, TmdbMediaResult, TmdbPaginated, TmdbSeasonDe
 import { tmdbFetch } from "./client";
 import { pickCertification, pickLogo, pickTrailer, toEpisode, toMediaDetail, toMediaList } from "./mappers";
 import { TMDB } from "../config";
-import { formatRuntime, plural } from "../utils";
+import { formatRuntime, mediaKey, plural } from "../utils";
 
 type MediaPage = TmdbPaginated<TmdbMediaResult>;
 
@@ -116,8 +116,22 @@ export async function getMediaInfo(type: MediaType, id: number): Promise<MediaIn
     }
 }
 
+const MIN_SEARCH_VOTES = 20;
+
 export async function searchMedia(query: string): Promise<Media[]> {
-    if (!query.trim()) return [];
-    const data = await tmdbFetch<MediaPage>("/search/multi", { query, include_adult: "false" });
-    return toMediaList(data.results, "movie");
+    const term = query.trim();
+    if (!term) return [];
+
+    const data = await tmdbFetch<MediaPage>("/search/multi", { query: term, include_adult: "false" });
+    const fromPeople = data.results.flatMap((item) => (item.media_type === "person" ? item.known_for ?? [] : []));
+    const candidates = [...data.results, ...fromPeople].filter((item) => (item.vote_count ?? 0) >= MIN_SEARCH_VOTES);
+    const results = toMediaList(candidates, "movie");
+
+    const seen = new Set<string>();  
+    return results.filter((media) => {
+        const key = mediaKey(media);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
 }

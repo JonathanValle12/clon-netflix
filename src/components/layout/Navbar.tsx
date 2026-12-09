@@ -1,13 +1,14 @@
 "use client"
 
+import { Suspense } from "react";
 import { useScrolled } from "@/hooks/use-scrolled"
 import { cn } from "@/lib/utils";
-import styles from "@/styles/layout/Navbar.module.css";
 import { Logo } from "../ui/Logo";
 import { ROUTES } from "@/lib/config";
 import { NavLinks } from "./NavLinks";
 import { ProfileMenu } from "./ProfileMenu";
-import { SearchBox } from "./SearchBox";
+import { SearchBox, SearchBoxFallback } from "./SearchBox";
+import styles from "@/styles/layout/Navbar.module.css";
 
 export function Navbar() {
     const scrolled = useScrolled();
@@ -19,7 +20,9 @@ export function Navbar() {
                 <NavLinks />
             </div>
             <div className={styles.right}>
-                <SearchBox />
+                <Suspense fallback={<SearchBoxFallback />}>
+                    <SearchBox />
+                </Suspense>
                 <ProfileMenu />
             </div>
         </header>

@@ -17,6 +17,8 @@ export interface TmdbMediaResult {
     first_air_date?: string;
     vote_average: number;
     genre_ids?: number[];
+    known_for?: TmdbMediaResult[];
+    vote_count?: number;
 }
 
 export interface TmdbLogo {
