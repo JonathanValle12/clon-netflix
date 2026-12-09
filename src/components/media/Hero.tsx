@@ -27,7 +27,7 @@ export function Hero({ media, info }: HeroProps) {
     return (
         <section className={styles.hero}>
             {backdrop && <Image src={backdrop} alt="" fill priority className={styles.backdrop} />}
-            <TrailerBackground videoKey={info.trailerKey} buttonClassName={styles.mute} />
+            <TrailerBackground videoKey={info.trailerKey} buttonClassName={styles.mute} hideOnTitlePage pauseOnPreview />
             <div className={styles.shade} />
 
             <div className={styles.content}>
