@@ -28,6 +28,10 @@ const GENRE_NAMES: Record<number, string> = {
     10768: "Guerra y política",
 };
 
+export function getGenreName(id: number): string | null {
+    return GENRE_NAMES[id] ?? null;
+}
+
 export function getGenreNames(ids: number[] = [], max = 3): string[] {
     return ids.map((id) => GENRE_NAMES[id]).filter((name): name is string => Boolean(name)).slice(0, max);
 }

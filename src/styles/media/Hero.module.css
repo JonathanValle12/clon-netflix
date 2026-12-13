@@ -9,6 +9,10 @@
   align-items: flex-end;
 }
 
+.compact {
+  margin-top: 20px;
+}
+
 .backdrop {
   object-fit: cover;
   object-position: center top;

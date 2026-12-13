@@ -5,17 +5,19 @@ import Link from "next/link";
 import { ROUTES } from "@/lib/config";
 import { MdInfoOutline } from "react-icons/md";
 import { PlayButton } from "./PlayButton";
-import styles from "@/styles/media/Hero.module.css";
 import { getGenreNames } from "@/lib/tmdb/genres";
 import { CertificationBadge } from "./CertificationBadge";
 import { TrailerBackground } from "./TrailerBackground";
+import { cn } from "@/lib/utils";
+import styles from "@/styles/media/Hero.module.css";
 
 interface HeroProps {
     media: Media;
     info: MediaInfo;
+    compact?: boolean;
 }
 
-export function Hero({ media, info }: HeroProps) {
+export function Hero({ media, info, compact = false }: HeroProps) {
     const backdrop = getImageUrl(media.backdropPath, "original");
     const logo = getImageUrl(media.logoPath ?? null, "w500");
     const [genre] = getGenreNames(media.genreIds, 1);
@@ -25,7 +27,7 @@ export function Hero({ media, info }: HeroProps) {
     );
 
     return (
-        <section className={styles.hero}>
+        <section className={cn(styles.hero, compact && styles.compact)}>
             {backdrop && <Image src={backdrop} alt="" fill priority className={styles.backdrop} />}
             <TrailerBackground videoKey={info.trailerKey} buttonClassName={styles.mute} hideOnTitlePage pauseOnPreview />
             <div className={styles.shade} />
