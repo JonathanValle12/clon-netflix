@@ -209,6 +209,12 @@ button.rowHeader:hover .rowTitle {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
 }
 
 .history li {

@@ -9,7 +9,7 @@ import { Media } from "@/types/media";
 import { DEFAULT_SETTINGS } from "@/store/profile-store";
 import { Logo } from "../ui/Logo";
 import { ROUTES } from "@/lib/config";
-import { MdAnimation, MdArrowBack, MdDeleteOutline, MdFace, MdHistory, MdLockOutline, MdLogout, MdMailOutline, MdOutlineSlowMotionVideo, MdViewModule } from "react-icons/md";
+import { MdAnimation, MdArrowBack, MdDeleteOutline, MdFace, MdHistory, MdLockOutline, MdLogout, MdMailOutline, MdManageHistory, MdChildCare, MdOutlineSlowMotionVideo, MdViewModule } from "react-icons/md";
 import styles from "@/styles/profiles/Settings.module.css";
 import { cn, mediaKey } from "@/lib/utils";
 import { SettingsRow } from "./SettingsRow";
@@ -26,6 +26,7 @@ interface ProfileFormProps {
     initialValues?: ProfileInput;
     history?: Media[];
     showAccount?: boolean;
+    canBeKids?: boolean;
     onSubmit: (values: ProfileInput) => void;
     onCancel: () => void;
     onDelete?: () => void;
@@ -50,6 +51,7 @@ export function ProfileForm({
     initialValues,
     history,
     showAccount = false,
+    canBeKids = true,
     onSubmit,
     onCancel,
     onDelete,
@@ -64,6 +66,9 @@ export function ProfileForm({
     const [autoplay, setAutoplay] = useState(initial.autoplay);
     const [cardSize, setCardSize] = useState(initial.cardSize);
     const [reduceMotion, setReduceMotion] = useState(initial.reduceMotion);
+    const [saveHistory, setSaveHistory] = useState(initial.saveHistory);
+    const [kids, setKids] = useState(initial.kids);
+    const isKids = canBeKids && kids;
     const [openSection, setOpenSection] = useState<Section | null>(null);
     const [errors, setErrors] = useState<FormErrors>({});
     const [confirmDelete, setConfirmDelete] = useState(false);
@@ -88,7 +93,9 @@ export function ProfileForm({
             pin: pinEnabled ? pin : null,
             autoplay,
             cardSize,
-            reduceMotion
+            reduceMotion,
+            saveHistory,
+            kids: isKids
         });
     };
 
@@ -108,7 +115,7 @@ export function ProfileForm({
 
                 <div className={styles.card}>
                     <div className={styles.identity}>
-                        <ProfileAvatar avatarId={avatarId} size={88} alt="Avatar del perfil" />
+                        <ProfileAvatar avatarId={avatarId} kids={isKids} size={88} alt="Avatar del perfil" />
                         <div className={styles.field}>
                             <label htmlFor="profile-name" className={styles.fieldLabel}>Nombre del perfil</label>
                             <input
@@ -124,15 +131,24 @@ export function ProfileForm({
                             {errors.name && <p className={styles.error}>{errors.name}</p>}
                         </div>
                     </div>
+                    {!isKids && (
+                        <SettingsRow
+                            icon={MdFace}
+                            title="Avatar"
+                            description="Elige la imagen de tu perfil"
+                            expanded={openSection === "avatar"}
+                            onToggle={() => toggleSection("avatar")}>
+    
+                            <AvatarPicker value={avatarId} onChange={setAvatarId} />
+                        </SettingsRow>
+                    )}
                     <SettingsRow
-                        icon={MdFace}
-                        title="Avatar"
-                        description="Elige la imagen de tu perfil"
-                        expanded={openSection === "avatar"}
-                        onToggle={() => toggleSection("avatar")}>
-
-                        <AvatarPicker value={avatarId} onChange={setAvatarId} />
-                    </SettingsRow>
+                        icon={MdChildCare}
+                        title="Perfil infantil"
+                        description={canBeKids
+                            ? "Solo series y películas para niños y familia"
+                            : "El perfil principal no puede ser infantil"}
+                        action={canBeKids && <Toggle checked={kids} onChange={setKids} label="Perfil infantil" />} />
                 </div>
 
                 <h2 className={styles.sectionTitle}>Seguridad</h2>
@@ -172,8 +188,14 @@ export function ProfileForm({
                     <SettingsRow
                         icon={MdOutlineSlowMotionVideo}
                         title="Reproducción automática de tráilers"
-                        description="Los tráilers empiezan solos al abrirlos"
+                        description="Los tráilers del inicio, la vista previa y la ficha empiezan solos"
                         action={<Toggle checked={autoplay} onChange={setAutoplay} label="Reproducción automática" />} />
+
+                    <SettingsRow
+                        icon={MdManageHistory}
+                        title="Guardar historial de tráilers"
+                        description={saveHistory ? "Los tráilers que veas se guardan en tu historial" : "Los tráilers que veas no se guardarán"}
+                        action={<Toggle checked={saveHistory} onChange={setSaveHistory} label="Guardar historial" />} />
 
                     {history && (
                         <SettingsRow
@@ -217,7 +239,7 @@ export function ProfileForm({
                     <SettingsRow
                         icon={MdViewModule}
                         title="Tamaño de las tarjetas"
-                        description={`${cardSizeLabel} · cómo se ven las películas en las filas`}
+                        description={`${cardSizeLabel} · cómo se ven las películas en las filas y cuadrículas`}
                         expanded={openSection === "cardSize"}
                         onToggle={() => toggleSection("cardSize")}>
 
@@ -233,7 +255,7 @@ export function ProfileForm({
                     <SettingsRow
                         icon={MdAnimation}
                         title="Reducir animaciones"
-                        description="Quita el zoom de las tarjetas y las transiciones"
+                        description="Quita el zoom, las transiciones y los tráilers automáticos"
                         action={<Toggle checked={reduceMotion} onChange={setReduceMotion} label="Reducir animaciones" />} />
                 </div>
 

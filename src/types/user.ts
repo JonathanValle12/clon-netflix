@@ -12,6 +12,8 @@ export interface ProfileSettings {
     autoplay: boolean;
     cardSize: CardSize;
     reduceMotion: boolean;
+    saveHistory: boolean;
+    kids: boolean;
 }
 
 export interface Profile extends ProfileSettings {

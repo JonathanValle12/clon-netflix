@@ -15,7 +15,7 @@
   --cards-offset: 0;
   --card-gap: 8px;
   --card-width: calc((100vw - var(--page-x)) / max(var(--cards-visible) + var(--cards-offset), 1.25) - var(--card-gap));
-  --grid-min: 220px;
+  --grid-offset: 0;
 }
 
 @media (max-width: 1400px) {
@@ -44,12 +44,23 @@
 
 html[data-card-size="small"] {
   --cards-offset: 2;
-  --grid-min: 170px;
+  --grid-offset: 1;
 }
 
 html[data-card-size="large"] {
   --cards-offset: -2;
-  --grid-min: 300px;
+  --grid-offset: -1;
+}
+
+html[data-reduce-motion] {
+  scroll-behavior: auto;
+}
+
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
 }
 
 *,

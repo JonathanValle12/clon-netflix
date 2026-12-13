@@ -26,14 +26,16 @@ export function plural(count: number | undefined, word: string): string | null {
     return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-export function formatRating(rating: number): string {
-    return `${Math.round(rating * 10)}% de coincidencia`;
+// Desplazamiento instantáneo si el perfil reduce las animaciones
+export function scrollBehavior(): ScrollBehavior {
+    return document.documentElement.hasAttribute("data-reduce-motion") ? "auto" : "smooth";
 }
 
 export function mediaKey(media: Pick<Media, "type" | "id">): string {
     return `${media.type}-${media.id}`;
 }
 
+// Versión reducida de un título para guardarla en localStorage
 export function toMediaSummary(media: Media): Media {
     const { id, type, title, overview, posterPath, backdropPath, year, rating, genreIds, logoPath } = media;
     return { id, type, title, overview, posterPath, backdropPath, year, rating, genreIds, logoPath };

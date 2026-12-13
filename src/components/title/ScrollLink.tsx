@@ -1,6 +1,7 @@
 "use client"
 
 import { ReactNode } from "react";
+import { scrollBehavior } from "@/lib/utils";
 
 interface ScrollLinkProps {
     targetId: string;
@@ -10,7 +11,7 @@ interface ScrollLinkProps {
 
 export function ScrollLink({ targetId, className, children }: ScrollLinkProps) {
     const handleClick = () => {
-        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById(targetId)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     };
 
     return (

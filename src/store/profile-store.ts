@@ -1,4 +1,4 @@
-import { DEFAULT_AVATAR_ID } from "@/lib/avatars";
+import { DEFAULT_AVATAR_ID, KIDS_AVATAR_ID } from "@/lib/avatars";
 import { MAX_PROFILES } from "@/lib/config";
 import { mediaKey, toMediaSummary } from "@/lib/utils";
 import { Media } from "@/types/media";
@@ -12,7 +12,9 @@ export const DEFAULT_SETTINGS: ProfileSettings = {
     pin: null,
     autoplay: true,
     cardSize: "medium",
-    reduceMotion: false
+    reduceMotion: false,
+    saveHistory: true,
+    kids: false
 };
 
 interface ProfileState {
@@ -29,6 +31,7 @@ interface ProfileState {
     clearHistory: (id: string) => void;
 }
 
+// Aplica un cambio solo al perfil activo
 function updateActive(state: ProfileState, update: (profile: Profile) => Profile): Partial<ProfileState> {
     return {
         profiles: state.profiles.map((p) => (p.id === state.activeProfileId ? update(p) : p))
@@ -68,8 +71,10 @@ export const useProfileStore = create<ProfileState>()(
             clearActiveProfile: () => set({ activeProfileId: null }),
 
             ensureDefaultProfile: (name) => {
+                // En una cuenta nueva se crean el perfil principal y uno infantil
                 if (get().profiles.length === 0) {
                     get().addProfile({ name, avatarId: DEFAULT_AVATAR_ID, ...DEFAULT_SETTINGS });
+                    get().addProfile({ name: "Infantil", avatarId: KIDS_AVATAR_ID, ...DEFAULT_SETTINGS, kids: true });
                 }
             },
 
@@ -87,10 +92,11 @@ export const useProfileStore = create<ProfileState>()(
 
             addToHistory: (media) =>
                 set((state) =>
-                    updateActive(state, (profile) => ({
-                        ...profile,
-                        history: [toMediaSummary(media), ...withoutMedia(profile.history, media)].slice(0, MAX_HISTORY)
-                    }))
+                    updateActive(state, (profile) =>
+                        profile.saveHistory
+                            ? { ...profile, history: [toMediaSummary(media), ...withoutMedia(profile.history, media)].slice(0, MAX_HISTORY) }
+                            : profile
+                    )
                 ),
 
             clearHistory: (id) =>
@@ -100,7 +106,8 @@ export const useProfileStore = create<ProfileState>()(
         }),
         { 
             name: "netflix-profiles", 
-            version: 1,
+            version: 3,
+            // Rellena con valores por defecto los campos nuevos de perfiles antiguos
             migrate: (persisted) => {
                 const state = persisted as { profiles?: Partial<Profile>[] };
                 return {
@@ -118,3 +125,6 @@ export const useIsInMyList = (media: Media) => useProfileStore((state) => {
     const profile = state.profiles.find((p) => p.id === state.activeProfileId);
     return profile?.myList.some((m) => mediaKey(m) === mediaKey(media)) ?? false;
 })
+
+// El primer perfil es el principal
+export const useIsMainProfile = (id: string | undefined) => useProfileStore((state) => state.profiles[0]?.id === id);
