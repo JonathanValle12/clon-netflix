@@ -7,6 +7,7 @@ export function useModalBehavior(isOpen: boolean, onClose: () => void) {
         if (!isOpen) return;
 
         const previousOverflow = document.body.style.overflow;
+        // Bloquea el scroll de la página de detrás mientras el modal está abierto
         document.body.style.overflow = "hidden";
 
         const onKeyDown = (event: KeyboardEvent) => {

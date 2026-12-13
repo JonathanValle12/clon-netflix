@@ -11,6 +11,8 @@
 .modal {
   position: relative;
   max-width: 900px;
+  min-height: calc(100% + 1px);
+  background: #181818;
   margin: 0 auto;
   border-radius: 10px;
   overflow: hidden;

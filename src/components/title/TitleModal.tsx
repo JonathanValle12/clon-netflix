@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/config";
 import styles from "@/styles/title/TitleModal.module.css";
 
+// Recuerda si la ficha se abrió por URL directa para saber cómo cerrarla
 let openedDirectly = false;
 
 interface TitleModalProps {
@@ -21,6 +22,7 @@ export function TitleModal({ children, direct = false }: TitleModalProps) {
     const pathname = usePathname();
     const [initialPath] = useState(pathname);
     const trailerOpen = useTrailerStore((state) => state.media !== null);
+    // La ficha de la página directa se oculta al navegar a otra ruta
     const hidden = direct && pathname !== initialPath;
 
     useEffect(() => {
@@ -28,6 +30,7 @@ export function TitleModal({ children, direct = false }: TitleModalProps) {
     }, [direct]);
 
     const close = useCallback(() => {
+        // Abierta desde la web vuelve atrás; abierta por URL va al inicio
         if (!openedDirectly) {
             router.back();
             return;

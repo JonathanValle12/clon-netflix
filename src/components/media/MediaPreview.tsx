@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,6 +21,7 @@ import { TrailerBackground } from "./TrailerBackground";
 const SCALE = 1.5;
 const EDGE = 16;
 
+// Comprueba si el puntero está fuera de la vista previa
 function isOutside(element: HTMLElement, x: number, y: number): boolean {
   const left = element.offsetLeft;
   const top = element.offsetTop;
@@ -37,6 +38,7 @@ export function MediaPreview() {
   const pathname = usePathname();
   const previewRef = useRef<HTMLDivElement>(null);
 
+  // Cierra la vista previa al cambiar de página
   useEffect(() => {
     hide();
   }, [pathname, hide]);
@@ -62,11 +64,23 @@ export function MediaPreview() {
     };
   }, [media, hide]);
 
+  // Si la vista previa se sale por abajo de la pantalla, la sube
+  useLayoutEffect(() => {
+    const preview = previewRef.current;
+    if (!preview) return;
+    const bottomLimit = window.scrollY + document.documentElement.clientHeight - EDGE;
+    const overflow = preview.offsetTop + preview.offsetHeight - bottomLimit;
+    if (overflow > 0) {
+      preview.style.top = `${Math.max(preview.offsetTop - overflow, window.scrollY + EDGE)}px`;
+    }
+  });
+
   if (!media || !anchor || trailerOpen) return null;
 
   const width = anchor.width * SCALE;
   const imageHeight = (width * 9) / 16;
   const maxLeft = window.scrollX + document.documentElement.clientWidth - width - EDGE;
+  // Centrada sobre la tarjeta, sin salirse por los lados
   const left = Math.min(Math.max(anchor.left + anchor.width / 2 - width / 2, window.scrollX + EDGE), maxLeft);
   const top = anchor.top - (imageHeight - anchor.height) / 2;
 
