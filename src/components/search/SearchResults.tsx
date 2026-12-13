@@ -1,39 +1,55 @@
 "use client"
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Media } from "@/types/media"
 import { Spinner } from "../ui/Spinner";
-import { MediaGrid } from "../media/MediaGrid";
 import { cn } from "@/lib/utils";
 import styles from "@/styles/search/SearchResults.module.css";
+import { InfiniteGrid } from "../media/InfiniteGrid";
+import { ROUTES } from "@/lib/config";
+import { useActiveProfile } from "@/store/profile-store";
 
+// Resultados ya buscados, para no repetir la petición
 const cache = new Map<string, Media[]>();
 
+interface Shows {
+    query: string;
+    items: Media[];
+}
+
 export function SearchResults() {
-    const query = (useSearchParams().get("q") ?? "").trim();
-    const [latest, setLatest] = useState<Media[]>([]);
+    const onSearchPage = usePathname() === ROUTES.search;
+    const urlQuery = (useSearchParams().get("q") ?? "").trim();
+    const [query, setQuery] = useState(urlQuery);
+    // Con una ficha abierta encima, se mantiene la última búsqueda
+    if (onSearchPage && urlQuery !== query) setQuery(urlQuery);
+    const [latest, setLatest] = useState<Shows>({ query: "", items: [] });
+    const kids = useActiveProfile()?.kids ?? false;
+    // La caché distingue entre perfil infantil y normal
+    const cacheKey = `${kids ? "kids:" : ""}${query}`;
 
     useEffect(() => {
-        if (!query || cache.has(query)) return;
+        if (!query || cache.has(cacheKey)) return;
         let cancelled = false;
 
         fetch(`/api/search?q=${encodeURIComponent(query)}`)
             .then((response) => (response.ok ? response.json() : []))
             .catch(() => [])
             .then((items: Media[]) => {
-                cache.set(query, items);
-                if (!cancelled) setLatest(items);
+                cache.set(cacheKey, items);
+                if (!cancelled) setLatest({ query, items });
             });
 
         return () => {
             cancelled = true;
         }
-    }, [query]);
+    }, [query, cacheKey]);
 
-    const results = cache.get(query);
+    const results = cache.get(cacheKey);
     const loading = Boolean(query) && !results;
-    const items = results ?? latest;
+    const shown = results ? { query, items: results } : latest;
+    const items = shown.items;
 
     if (!query) {
         return <p className={styles.message}>Busca películas y series por su título o por el nombre de un actor.</p>
@@ -63,7 +79,7 @@ export function SearchResults() {
 
     return (
         <div className={cn(loading && styles.stale)}>
-            <MediaGrid items={items} />
+            <InfiniteGrid key={shown.query} initialItems={items} endpoint={`/api/search?q=${encodeURIComponent(shown.query)}`}/>
         </div>
     );
 }

@@ -70,3 +70,11 @@
     display: none;
   }
 }
+
+.end {
+  flex: 0 0 1px;
+}
+
+.item:empty {
+  display: none;
+}

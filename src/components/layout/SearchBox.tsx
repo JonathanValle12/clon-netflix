@@ -9,6 +9,7 @@ import styles from "@/styles/layout/Navbar.module.css";
 
 const SEARCH_DELAY = 300;
 
+// Rutas en las que se mantiene el texto del buscador
 function keepSearch(pathname: string) {
     return pathname === ROUTES.search || pathname.startsWith("/title/");
 }
@@ -53,8 +54,10 @@ export function SearchBox() {
 
         const url = `${ROUTES.search}?q=${encodeURIComponent(term)}`;
         if (onSearchPage) {
+            // En la página de búsqueda solo se cambia la URL, sin navegar
             window.history.replaceState(null, "", url);
         } else {
+            // Página de origen, para volver a ella al vaciar la búsqueda
             returnToRef.current = pathname;
             router.push(url);
         }

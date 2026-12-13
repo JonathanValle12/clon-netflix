@@ -1,5 +1,38 @@
 .grid {
+  --grid-base: 7;
+  --columns: max(calc(var(--grid-base) + var(--grid-offset, 0)), 1);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 45%), 1fr));
+  grid-template-columns: repeat(
+    var(--columns),
+    calc((100vw - 2 * var(--page-x) - 20px - (var(--columns) - 1) * var(--card-gap)) / var(--columns))
+  );
   gap: 44px var(--card-gap);
+}
+
+@media (max-width: 1400px) {
+  .grid {
+    --grid-base: 6;
+  }
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    --grid-base: 4;
+  }
+}
+
+@media (max-width: 800px) {
+  .grid {
+    --grid-base: 3;
+  }
+}
+
+@media (max-width: 500px) {
+  .grid {
+    --grid-base: 2;
+  }
+}
+
+.grid > :empty {
+  display: none;
 }
