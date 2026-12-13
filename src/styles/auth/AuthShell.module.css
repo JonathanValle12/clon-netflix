@@ -1,0 +1,144 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #000;
+}
+
+.top {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.topFull {
+  min-height: max(640px, 100vh);
+}
+
+.wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.grid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(170%, 1400px);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+  transform: translate(-50%, -50%) perspective(1600px) rotateX(18deg) rotateZ(-12deg);
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1a1a1a;
+}
+
+.tile img {
+  object-fit: cover;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.85) 100%),
+    rgba(0, 0, 0, 0.55);
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+  padding: 24px 0;
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 24px 64px;
+}
+
+.curve {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 96px;
+  overflow: hidden;
+}
+
+.curve::before,
+.curve::after {
+  content: "";
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  height: 300px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.curve::before {
+  top: 0;
+  background: linear-gradient(
+    to right,
+    rgba(33, 13, 22, 1) 16%,
+    rgba(184, 40, 105, 1),
+    rgba(229, 9, 20, 1),
+    rgba(184, 40, 105, 1),
+    rgba(33, 13, 22, 1) 84%
+  );
+}
+
+.curve::after {
+  top: 4px;
+  background:
+    radial-gradient(50% 500% at 50% -420%, rgba(64, 97, 231, 0.4) 80%, rgba(0, 0, 0, 0.1) 100%),
+    #000;
+}
+
+.footer {
+  padding: 48px 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.875rem;
+}
+
+.footerLinks {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 24px;
+}
+
+.footerLinks li,
+.credits a {
+  text-decoration: underline;
+}
+
+.credits {
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 740px) {
+  .wall {
+    display: none;
+  }
+}

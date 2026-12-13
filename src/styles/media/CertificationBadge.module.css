@@ -1,0 +1,27 @@
+.badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 0.95em;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #fff;
+  text-shadow: none;
+}
+
+.all {
+  background: #2ea44f;
+}
+
+.age12 {
+  background: #f5c518;
+  color: #000;
+}
+
+.age16 {
+  background: #f26b1d;
+}
+
+.age18 {
+  background: #e50914;
+}

@@ -1,0 +1,81 @@
+.card {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #222;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.logo {
+  position: absolute;
+  left: 7%;
+  bottom: 9%;
+  width: 48%;
+  height: 40%;
+}
+
+.logo img {
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.ranked {
+  aspect-ratio: 4 / 3;
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.rank {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: calc(var(--card-width) * 0.82);
+  font-weight: 900;
+  line-height: 0.74;
+  letter-spacing: -0.12em;
+  color: var(--bg);
+  -webkit-text-stroke: 3px #595959;
+}
+
+.wide {
+  font-size: calc(var(--card-width) * 0.6);
+  letter-spacing: -0.08em;
+}
+
+.poster {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #222;
+}
+
+.poster img {
+  object-fit: cover;
+}

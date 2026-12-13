@@ -1,0 +1,22 @@
+.blocked {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 120px 32px;
+  text-align: center;
+  background: var(--bg-elevated);
+}
+
+.blocked h2 {
+  font-size: 1.5rem;
+}
+
+.blocked p {
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.icon {
+  font-size: 3rem;
+  color: var(--text-dim);
+}

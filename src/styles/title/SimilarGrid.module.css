@@ -1,0 +1,127 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section h3 {
+  font-size: 1.5rem;
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.collapsed::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 90px;
+  background: linear-gradient(to top, #181818, transparent);
+  pointer-events: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2f2f2f;
+}
+
+.image {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: #222;
+}
+
+.image img {
+  object-fit: cover;
+}
+
+.image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 35%);
+}
+
+.logo {
+  position: absolute;
+  z-index: 1;
+  left: 8%;
+  bottom: 10%;
+  width: 50%;
+  height: 38%;
+}
+
+.logo img {
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
+}
+
+.imageTitle {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  font-weight: 800;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.length {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 10px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #bcbcbc;
+}
+
+.hd {
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.add {
+  margin-left: auto;
+}
+
+.add :global(.icon-btn) {
+  width: 40px;
+  height: 40px;
+  font-size: 1.4rem;
+}
+
+.overview {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #d2d2d2;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
