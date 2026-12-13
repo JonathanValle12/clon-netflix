@@ -9,6 +9,8 @@ import { useEffect, useRef } from "react";
 import { usePreviewStore } from "@/store/preview-store";
 import styles from "@/styles/media/MediaCard.module.css";
 import { cn } from "@/lib/utils";
+import { useActiveProfile } from "@/store/profile-store";
+import { isKidsSafe } from "@/lib/kids";
 
 const HOVER_DELAY = 1000;
 
@@ -23,6 +25,7 @@ export function MediaCard({ media, rank }: MediaCardProps) {
     const showPreview = usePreviewStore((state) => state.show);
     const revealPreview = usePreviewStore((state) => state.reveal);
     const hidePreview = usePreviewStore((state) => state.hide);
+    const kids = useActiveProfile()?.kids ?? false;
 
     const image = getImageUrl(media.backdropPath, "w780") ?? getImageUrl(media.posterPath, "w342");
     const logo = getImageUrl(media.logoPath ?? null, "w300");
@@ -34,6 +37,7 @@ export function MediaCard({ media, rank }: MediaCardProps) {
         const rect = cardRef.current?.getBoundingClientRect();
         if (!rect) return;
         showPreview(media, rect);
+        // La vista previa se prepara al entrar y se muestra tras el retraso
         timerRef.current = setTimeout(revealPreview, HOVER_DELAY);
     };
 
@@ -41,6 +45,9 @@ export function MediaCard({ media, rank }: MediaCardProps) {
         clearTimeout(timerRef.current);
         if (!usePreviewStore.getState().ready) hidePreview();
     };
+
+    // Seguridad extra: en perfiles infantiles no se pinta nada que no sea apto
+    if (kids && media.genreIds && !isKidsSafe(media.genreIds)) return null;
 
     return (
         <Link

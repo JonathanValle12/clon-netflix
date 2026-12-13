@@ -1,6 +1,6 @@
 .navbar {
   position: fixed;
-  inset: 0 0 auto;
+  inset: 0 var(--scrollbar-gap, 0) auto 0;
   z-index: 50;
   height: var(--nav-height);
   display: flex;
@@ -164,4 +164,15 @@
   .searchOpen input {
     width: 100px;
   }
+}
+
+.kidsWordmark {
+  font-size: 1.35rem;
+}
+
+.kidsStrip {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3ec7ff 0 20%, #ffcc00 20% 40%, #ff5c8a 40% 60%, #7ed957 60% 80%, #b78bff 80%);
 }

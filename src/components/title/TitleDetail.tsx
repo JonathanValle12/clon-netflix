@@ -11,6 +11,9 @@ import { ScrollLink } from "./ScrollLink";
 import { EpisodeList } from "./EpisodeList";
 import { SimilarGrid } from "./SimilarGrid";
 import { MyListButton } from "../media/MyListButton";
+import { KidsBlocked } from "./KidsBlocked";
+import { isKidsSafe } from "@/lib/kids";
+import { isKidsRequest } from "@/lib/kids-server";
 
 const ABOUT_ID = "title-about";
 
@@ -29,9 +32,13 @@ export async function TitleDetail({ type, id }: TitleDetailProps) {
     const detail = await getMediaDetail(type, id).catch(() => null);
     if (!detail) notFound();
 
+    const kids = await isKidsRequest();
+    // En perfiles infantiles, un título no apto muestra un aviso
+    if (kids && !isKidsSafe(detail.genres.map((genre) => genre.id))) return <KidsBlocked />;
+
     const firstSeason = detail.seasons[0];
     const [similar, episodes] = await Promise.all([
-        withInfo(detail.similar),
+        withInfo(kids ? detail.similar.filter((media) => isKidsSafe(media.genreIds)) : detail.similar),
         firstSeason ? getSeasonEpisodes(id, firstSeason.number).catch(() => []) : Promise.resolve([])
     ]);
 

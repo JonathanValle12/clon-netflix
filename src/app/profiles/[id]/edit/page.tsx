@@ -2,7 +2,8 @@
 
 import { ProfileForm } from "@/components/profiles/ProfileForm";
 import { ROUTES } from "@/lib/config";
-import { useProfileStore } from "@/store/profile-store";
+import { useIsMainProfile, useProfileStore } from "@/store/profile-store";
+import { visibleForProfile } from "@/lib/kids";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation"
 
@@ -13,6 +14,7 @@ export default function EditProfilePage() {
     const updateProfile = useProfileStore((state) => state.updateProfile);
     const removeProfile = useProfileStore((state) => state.removeProfile);
     const clearHistory = useProfileStore((state) => state.clearHistory);
+    const isMain = useIsMainProfile(id);
 
     const goBack = () => router.push(ROUTES.profiles);
 
@@ -28,14 +30,9 @@ export default function EditProfilePage() {
     return (
         <ProfileForm 
             title="Editar perfil" 
-            initialValues={{ 
-                name: profile.name, 
-                avatarId: profile.avatarId,
-                pin: profile.pin,
-                autoplay: profile.autoplay,
-                cardSize: profile.cardSize,
-                reduceMotion: profile.reduceMotion }}
-            history={profile.history}
+            initialValues={profile}
+            canBeKids={!isMain}
+            history={visibleForProfile(profile.history, profile.kids)}
             showAccount
             onSubmit={(values) => { 
                 updateProfile(profile.id, values); 

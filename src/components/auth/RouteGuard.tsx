@@ -15,6 +15,7 @@ interface RouteGuardProps {
     children: ReactNode;
 }
 
+// Decide a dónde redirigir según haya sesión y perfil
 function getRedirect(require: Requirement, hasUser: boolean, hasProfile: boolean): string | null {
     if (require === "guest") return hasUser ? ROUTES.profiles : null;
     if (!hasUser) return ROUTES.login;
@@ -34,6 +35,7 @@ export function RouteGuard({ require, children}: RouteGuardProps) {
         if (mounted && redirectTo) router.replace(redirectTo);
     }, [mounted, redirectTo, router]);
 
+    // Hasta leer localStorage no se sabe si hay sesión
     if (!mounted || redirectTo) return <Spinner fullScreen />
 
     return <>{children}</>

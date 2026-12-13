@@ -10,11 +10,12 @@ import { MAX_PROFILES, ROUTES } from "@/lib/config";
 import { ProfileCard } from "@/components/profiles/ProfileCard";
 import { PinPrompt } from "@/components/profiles/PinPrompt";
 import styles from "@/styles/profiles/Profiles.module.css";
+import { useEnterProfile } from "@/hooks/use-enter-profile";
 
 export default function ProfilesPage() {
     const router = useRouter();
     const profiles = useProfileStore((state) => state.profiles);
-    const selectProfile = useProfileStore((state) => state.selectProfile);
+    const enterProfile = useEnterProfile();
     const [managing, setManaging] = useState(false);
     const [locked, setLocked] = useState<Profile | null>(null);
 
@@ -23,8 +24,7 @@ export default function ProfilesPage() {
             router.push(ROUTES.editProfile(profile.id));
             return;
         }
-        selectProfile(profile.id);
-        router.push(ROUTES.browse);
+        enterProfile(profile);
     }
 
     const handleProfileClick = (profile: Profile) => {

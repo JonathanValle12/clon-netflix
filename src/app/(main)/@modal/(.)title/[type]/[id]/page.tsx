@@ -6,10 +6,6 @@ interface TitleModalPageProps {
     params: Promise<{ type: string; id: string }>
 }
 
-export async function generateStaticParams() {
-    return [];
-}
-
 export default async function TitleModalPage({ params }: TitleModalPageProps) {
     const { type, id } = await params;
     const numericId = Number(id);

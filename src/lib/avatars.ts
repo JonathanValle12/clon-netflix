@@ -13,6 +13,8 @@ export const AVATARS: Avatar[] = [
 ];
 
 export const DEFAULT_AVATAR_ID = AVATARS[0].id;
+export const KIDS_AVATAR_SRC = "/avatars/kids.svg";
+export const KIDS_AVATAR_ID = "yellow";
 
 export function getAvatarSrc(avatarId: string): string {
     return (AVATARS.find((a) => a.id === avatarId) ?? AVATARS[0]).src;

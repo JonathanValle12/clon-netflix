@@ -98,3 +98,8 @@
   font-size: 1.1rem;
   color: var(--text-dim);
 }
+
+.kidsWordmark {
+  font-size: 1.3rem;
+  margin-top: -4px;
+}

@@ -1,10 +1,12 @@
 import { Metadata } from "next";
 import { BrowseView } from "@/components/media/BrowseView";
-import { HERO_SOURCE, HOME_ROWS } from "@/lib/tmdb/rows";
+import { heroSource, sectionName, sectionRows } from "@/lib/tmdb/rows";
+import { isKidsRequest } from "@/lib/kids-server";
 
 export const metadata: Metadata = { title: "Inicio" };
-export const revalidate = 3600;
 
 export default async function BrowsePage() {
-    return <BrowseView  rows={HOME_ROWS} loadHero={HERO_SOURCE.all} />
+    const kids = await isKidsRequest();
+    const section = sectionName("home", kids);
+    return <BrowseView  section={section} rows={sectionRows(section)} loadHero={heroSource("all", kids)} />
 }

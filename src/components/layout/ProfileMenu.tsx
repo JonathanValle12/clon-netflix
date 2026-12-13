@@ -5,19 +5,18 @@ import { ROUTES } from "@/lib/config";
 import { useAuthStore } from "@/store/auth-store";
 import { useActiveProfile, useProfileStore } from "@/store/profile-store";
 import { Profile } from "@/types/user";
-import { useRouter } from "next/navigation"
 import { useCallback, useRef, useState } from "react";
 import styles from "@/styles/layout/Navbar.module.css";
 import { ProfileAvatar } from "../profiles/ProfileAvatar";
 import { MdArrowDropDown, MdEdit, MdLogout } from "react-icons/md";
 import Link from "next/link";
 import { PinPrompt } from "../profiles/PinPrompt";
+import { useEnterProfile } from "@/hooks/use-enter-profile";
 
 export function ProfileMenu() {
-    const router = useRouter();
     const activeProfile = useActiveProfile();
     const profiles = useProfileStore((state) => state.profiles);
-    const selectProfile = useProfileStore((state) => state.selectProfile);
+    const enterProfile = useEnterProfile();
     const logout = useAuthStore((state) => state.logout);
 
     const [open, setOpen] = useState(false);
@@ -36,14 +35,13 @@ export function ProfileMenu() {
             setLocked(profile);
             return;
         }
-        selectProfile(profile.id);
-        router.push(ROUTES.browse);
+        enterProfile(profile, { stay: true });
     };
 
     return (
         <div className={styles.profileMenu} ref={menuRef}>
                 <button type="button" className={styles.profileTrigger} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Menú de perfil">
-                    <ProfileAvatar avatarId={activeProfile.avatarId} size={32} alt={activeProfile.name} />
+                    <ProfileAvatar avatarId={activeProfile.avatarId} kids={activeProfile.kids} size={32} alt={activeProfile.name} />
                     <MdArrowDropDown className={open ? styles.caretOpen : undefined}/>
                 </button>
 
@@ -51,12 +49,12 @@ export function ProfileMenu() {
                     <div className={styles.dropdown}>
                         {otherProfiles.map((profile) => (
                             <button key={profile.id} type="button" className={styles.dropdownItem} onClick={() => switchTo(profile)}>
-                                <ProfileAvatar avatarId={profile.avatarId} size={28} />
+                                <ProfileAvatar avatarId={profile.avatarId} kids={profile.kids} size={28} />
                                 {profile.name}
                             </button>
                         ))}
                         <Link href={ROUTES.profiles} className={styles.dropdownItem} onClick={closeMenu}>
-                            <MdEdit /> Administrar perfiles
+                            <MdEdit /> {activeProfile.kids ? "Cambiar de perfil" : "Administrar perfiles"}
                         </Link>
                         <hr />
                         <button type="button" className={styles.dropdownItem} onClick={logout}>
@@ -69,9 +67,8 @@ export function ProfileMenu() {
                     <PinPrompt 
                         profile={locked}
                         onSuccess={() => {
-                            selectProfile(locked.id);
                             setLocked(null);
-                            router.push(ROUTES.browse);
+                            enterProfile(locked, { stay: true });
                         }}
                         onCancel={() => setLocked(null)}
                     />

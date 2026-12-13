@@ -42,7 +42,7 @@ export function PinPrompt({ profile, onSuccess, onCancel }: PinPromptProps) {
             <button type="button" className={styles.close} onClick={onCancel} aria-label="Cerrar">
                 <MdClose />
             </button>
-            <ProfileAvatar avatarId={profile.avatarId} size={72} alt={profile.name} />
+            <ProfileAvatar avatarId={profile.avatarId} kids={profile.kids} size={72} alt={profile.name} />
             <p className={styles.status}>Bloqueo de perfil activado.</p>
             <h2 className={styles.title}>Introduce tu PIN para acceder a este perfil.</h2>
 

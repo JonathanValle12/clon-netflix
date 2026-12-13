@@ -1,0 +1,11 @@
+.wordmark {
+  display: inline-flex;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.wordmark span:nth-child(4n + 1) { color: #ffcc00; }
+.wordmark span:nth-child(4n + 2) { color: #ff5c8a; }
+.wordmark span:nth-child(4n + 3) { color: #3ec7ff; }
+.wordmark span:nth-child(4n + 4) { color: #7ed957; }

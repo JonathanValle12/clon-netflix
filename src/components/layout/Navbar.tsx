@@ -9,14 +9,18 @@ import { NavLinks } from "./NavLinks";
 import { ProfileMenu } from "./ProfileMenu";
 import { SearchBox, SearchBoxFallback } from "./SearchBox";
 import styles from "@/styles/layout/Navbar.module.css";
+import { useActiveProfile } from "@/store/profile-store";
+import { KidsWordmark } from "../ui/KidsWordmark";
 
 export function Navbar() {
     const scrolled = useScrolled();
+    const kids = useActiveProfile()?.kids ?? false;
 
     return (
         <header className={cn(styles.navbar, scrolled && styles.solid)}>
             <div className={styles.left}>
                 <Logo href={ROUTES.browse} />
+                {kids && <KidsWordmark className={styles.kidsWordmark} />}
                 <NavLinks />
             </div>
             <div className={styles.right}>
@@ -25,6 +29,7 @@ export function Navbar() {
                 </Suspense>
                 <ProfileMenu />
             </div>
+            {kids && <span className={styles.kidsStrip} aria-hidden="true" />}
         </header>
     )
 }
