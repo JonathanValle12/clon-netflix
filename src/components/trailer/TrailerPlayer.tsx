@@ -98,6 +98,7 @@ function PlayerScreen({ title, videoKey, onClose }: PlayerScreenProps) {
         setState(update.state);
         if (update.state === PLAYER_STATE.PLAYING && !revealTimer) {
           revealTimer = setTimeout(() => {
+            // Se muestra y suena poco después de empezar, para ocultar la carga de YouTube
             sendCommand(iframeRef.current, "unMute");
             revealed = true;
             setReady(true);
@@ -107,6 +108,7 @@ function PlayerScreen({ title, videoKey, onClose }: PlayerScreenProps) {
       if (update.currentTime !== undefined) setCurrentTime(update.currentTime);
       if (update.duration) setDuration(update.duration);
       if (update.volume !== undefined) setVolume(update.volume);
+      // Antes de mostrarse YouTube informa de silencio; se ignora
       if (update.muted !== undefined && revealed) setMuted(update.muted);
     };
 
@@ -169,6 +171,7 @@ function PlayerScreen({ title, videoKey, onClose }: PlayerScreenProps) {
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target instanceof HTMLInputElement) return;
     const onButton = event.target instanceof HTMLButtonElement;
+    // Atajos de teclado como los de Netflix
     const actions: Record<string, () => void> = {
       " ": togglePlay,
       k: togglePlay,

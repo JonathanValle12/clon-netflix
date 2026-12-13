@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { embedUrl, PLAYER_ORIGIN, PLAYER_STATE, readPlayerMessage, sendCommand, startListening } from "@/lib/youtube";
 import styles from "@/styles/media/TrailerBackground.module.css";
 
+// Espera tras empezar para no enseñar la pantalla de carga de YouTube
 const REVEAL_AFTER_PLAY = 1500;
 const FADE_DURATION = 600;
 const VISIBLE_THRESHOLD = 0.5;

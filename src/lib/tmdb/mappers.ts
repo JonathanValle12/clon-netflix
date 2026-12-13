@@ -4,6 +4,7 @@ import { formatRuntime, getYear, plural } from "../utils";
 import { TMDB } from "../config";
 
 export function toMedia(item: TmdbMediaResult, fallbackType: MediaType): Media {
+     // Las listas de un solo tipo no traen media_type, así que se usa el de la lista
     const type: MediaType = item.media_type === "tv" || item.media_type === "movie" ? item.media_type : fallbackType;
 
     return {
@@ -19,10 +20,12 @@ export function toMedia(item: TmdbMediaResult, fallbackType: MediaType): Media {
     };
 }
 
+// Quita las personas y los títulos sin ninguna imagen
 export function toMediaList(items: TmdbMediaResult[], fallbackType: MediaType): Media[] {
     return items.filter((item) => item.media_type !== "person").filter((item) => item.backdrop_path || item.poster_path).map((item) => toMedia(item, fallbackType));
 }
 
+// Puntúa los vídeos: tráiler, oficial y en español de España ganan
 export function pickTrailer(videos: TmdbVideo[] = []): string | null {
     const youtube = videos.filter((v) => v.site === "YouTube");
     const language = (v: TmdbVideo) => (v.iso_639_1 !== "es" ? 0 : v.iso_3166_1 === TMDB.region ? 6 : 5);
@@ -32,23 +35,27 @@ export function pickTrailer(videos: TmdbVideo[] = []): string | null {
     return best?.key ?? null;
 }
 
+// Logo en español, si no hay, en inglés o sin texto
 export function pickLogo(logos: TmdbLogo[] = []): string | null {
     const byLanguage = (lang: string | null) => logos.find((logo) => logo.iso_639_1 === lang);
     return (byLanguage("es") ?? byLanguage("en") ?? byLanguage(null))?.file_path ?? null;
 }
 
+// Clasificación de España: las series la traen en content_ratings y las películas en release_dates
 export function pickCertification(item: TmdbMediaDetail, region: string): string | null {
     const raw = 
         item.content_ratings?.results.find((r) => r.iso_3166_1 === region)?.rating ??
         item.release_dates?.results.find((r) => r.iso_3166_1 === region)?.release_dates.find((d) => d.certification)?.certification;
     
     if (!raw) return null;
+    // «12» pasa a «12+» y las variantes de «todos los públicos» a «TP»
     if (/^\d+$/.test(raw)) return `${raw}+`;
     return ["A", "APTA", "TP"].includes(raw.toUpperCase()) ? "TP" : raw;
 }
 
 const MAX_CAST = { movie: 10, tv: 40 };
 
+// En series, TMDB junta los papeles de cada actor de todas las temporadas
 function toSeriesCastMember(cast: TmdbAggregateCast): CastMember {
     return {
         id: cast.id,
@@ -88,6 +95,7 @@ export function toEpisode(episode: TmdbEpisode): Episode {
     };
 }
 
+// Nombres del equipo con esos puestos, sin repetir
 function crewNames(crew: TmdbCrew[], jobs: string[]): string[] {
     const names = crew.filter((member) => jobs.includes(member.job)).map((member) => member.name);
     return [...new Set(names)];
@@ -96,6 +104,7 @@ function crewNames(crew: TmdbCrew[], jobs: string[]): string[] {
 export function toMediaDetail(item: TmdbMediaDetail, type: MediaType): MediaDetail {
     const crew = item.credits?.crew ?? [];
     const recommendations = item.recommendations?.results ?? [];
+    // Las recomendaciones de TMDB se parecen más; si no hay, se usan los similares
     const related = recommendations.length > 0 ? recommendations : item.similar?.results ?? [];
     
     return {
@@ -106,6 +115,7 @@ export function toMediaDetail(item: TmdbMediaDetail, type: MediaType): MediaDeta
         genres: item.genres,
         length: type === "tv" ? plural(item.number_of_seasons, "temporada"): formatRuntime(item.runtime ?? null),
         certification: pickCertification(item, TMDB.region),
+        // La temporada 0 son los especiales y no se muestra
         seasons: (item.seasons ?? []).filter((s) => s.season_number > 0).map(toSeason),
         trailerKey: pickTrailer(item.videos?.results),
         cast: type === "tv"

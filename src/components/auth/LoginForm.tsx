@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useState } from "react";
 import styles from "@/styles/auth/LoginForm.module.css";
 import { MdHighlightOff } from "react-icons/md";
+import { isValidEmail } from "@/lib/utils";
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface FieldErrors {
     email?: string;
@@ -16,7 +16,7 @@ interface FieldErrors {
 
 function validate(email: string, password: string): FieldErrors {
     const errors: FieldErrors = {};
-    if (!EMAIL_REGEX.test(email)) errors.email = "Introduce un email válido";
+    if (!isValidEmail(email)) errors.email = "Introduce un email válido";
     if (password.length < 4 || password.length > 60) errors.password = "La contraseña debe tener entre 4 y 60 caracteres";
     return errors;
 }

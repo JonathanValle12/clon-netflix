@@ -19,6 +19,7 @@ interface PreviewState {
     hide: () => void;
 }
 
+// Info ya cargada y peticiones en curso, para no pedir lo mismo dos veces
 const infoCache = new Map<string, MediaInfo>();
 const infoRequests = new Map<string, Promise<MediaInfo | null>>();
 
@@ -60,6 +61,7 @@ export const usePreviewStore = create<PreviewState>()((set, get) => ({
             media,
             info: cached,
             ready: false,
+            // Posición de la tarjeta en la página, no en la pantalla
             anchor: {
                 top: rect.top + window.scrollY,
                 left: rect.left + window.scrollX,
@@ -73,6 +75,7 @@ export const usePreviewStore = create<PreviewState>()((set, get) => ({
         loadInfo(media).then((info) => {
             if (!info) return;
             const current = get().media;
+            // Solo se aplica si la vista previa sigue siendo del mismo título
             if (current && mediaKey(current) === key) set({ info });
         })
     },

@@ -17,6 +17,7 @@ function nameFromEmail(email: string): string {
 
 const isBrowser = () => typeof window !== "undefined";
 
+// Con «Recordarme» la sesión va a localStorage; si no, a sessionStorage 
 const authStorage: StateStorage = {
   getItem: (name) => (isBrowser() ? (localStorage.getItem(name) ?? sessionStorage.getItem(name)) : null),
 

@@ -15,6 +15,7 @@ export interface PlayerUpdate {
   volume?: number;
 }
 
+// Vídeo embebido sin la interfaz de YouTube y con su API de mensajes activa
 export function embedUrl(videoKey: string, params: Record<string, string>): string {
   const search = new URLSearchParams({
     controls: "0",
@@ -38,10 +39,12 @@ export function sendCommand(iframe: HTMLIFrameElement | null, func: string, args
   sendToPlayer(iframe, { event: "command", func, args });
 }
 
+// Pide al reproductor que empiece a enviar su estado por postMessage
 export function startListening(iframe: HTMLIFrameElement | null, id: string) {
   sendToPlayer(iframe, { event: "listening", id, channel: "widget" });
 }
 
+// Traduce los mensajes del reproductor a un objeto con su estado
 export function readPlayerMessage(data: unknown): PlayerUpdate | null {
   if (typeof data !== "string") return null;
 
